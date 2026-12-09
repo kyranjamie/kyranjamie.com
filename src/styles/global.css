@@ -49,6 +49,26 @@ body {
   line-height: 1.5;
 }
 
+.astro-code {
+  background-color: color-mix(in oklch, var(--background-color) 94%, var(--text-color));
+}
+
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .astro-code {
+    background-color: var(--shiki-dark-bg);
+  }
+
+  .astro-code,
+  .astro-code span {
+    color: var(--shiki-dark);
+  }
+}
+
 p {
   margin: 0;
   text-wrap: pretty;

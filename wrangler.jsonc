@@ -2,10 +2,13 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kyranjamie-com-preview",
   "compatibility_date": "2026-09-07",
+  "main": "worker.mjs",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "not_found_handling": "404-page",
   },
   "env": {
@@ -22,7 +25,7 @@
   "observability": {
     "logs": {
       "enabled": true,
-      "invocation_logs": true,
+      "invocation_logs": false,
       "persist": true,
     },
   },

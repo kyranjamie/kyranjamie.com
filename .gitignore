@@ -5,6 +5,8 @@ node_modules/
 # Astro
 .astro/
 dist/
+/src/content/phantom/application.local.md
+/static/phantom-job-application/media/private/
 
 # Wrangler
 .wrangler/

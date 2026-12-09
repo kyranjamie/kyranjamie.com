@@ -1,0 +1,242 @@
+---
+import { Content as DefaultApplication } from '../content/phantom/index.md'
+import Layout from '../layouts/Layout.astro'
+
+const local = import.meta.glob<{ Content: typeof DefaultApplication }>(
+  '../content/phantom/application.local.md',
+  { eager: true }
+)
+const Application = local['../content/phantom/application.local.md']?.Content ?? DefaultApplication
+---
+
+<Layout title="Phantom application — Kyran Jamie Burraston">
+  <meta slot="head" name="robots" content="noindex, nofollow, noarchive, noimageindex" />
+  <header slot="header" class="intro-header">
+    <a class="home-link" href="/">← Home</a>
+    <h1>Phantom application</h1>
+
+    <p>Kyran Jamie Burraston · Software Engineer</p>
+    <br />
+    <p>Based in Andorra, Europe</p>
+  </header>
+  <article class="intro application">
+    <Application />
+  </article>
+</Layout>
+
+<style>
+  .home-link {
+    display: inline-block;
+    margin-bottom: var(--space-m);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 64em) {
+    .intro-header {
+      position: relative;
+    }
+
+    .home-link {
+      position: absolute;
+      right: calc(100% + var(--space-l) + var(--space-l) + var(--space-l));
+      top: calc(1.5em - 1rem);
+      margin: 0;
+    }
+  }
+
+  .application {
+    --article-text-color: color-mix(in oklch, var(--text-color) 70%, var(--subdued-text-color));
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .application {
+      --article-text-color: oklch(0.78 0.014 74.424);
+    }
+  }
+
+  .application :global(p),
+  .application :global(li),
+  .application :global(td),
+  .application :global(figcaption) {
+    color: var(--article-text-color);
+  }
+
+  .application :global(h2) {
+    font-size: 1.25rem;
+  }
+
+  .application :global(h3) {
+    font-weight: 600;
+  }
+
+  .application :global(img),
+  .application :global(video),
+  .application :global(audio) {
+    max-width: 100%;
+  }
+
+  .application :global(img),
+  .application :global(video) {
+    height: auto;
+  }
+
+  .application :global(pre),
+  .application :global(table) {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .application :global(pre) {
+    margin-inline: calc(-1 * var(--space-m));
+    padding: var(--space-m);
+  }
+
+  .application :global(.approval-screenshots) {
+    --screenshot-outset: min(8rem, calc(var(--page-margin-inline) - 0.25rem));
+    display: table;
+    width: calc(100% + 2 * var(--screenshot-outset));
+    margin-inline: calc(-1 * var(--screenshot-outset));
+    table-layout: fixed;
+    border-spacing: 0.25rem 0;
+  }
+
+  .application :global(.approval-screenshots img) {
+    display: block;
+    width: 100%;
+  }
+
+  .application :global(figure) {
+    margin-inline: 0;
+  }
+
+  .application :global(figure:has(> video)) {
+    --video-outset: min(8rem, calc(var(--page-margin-inline) - 0.25rem));
+    width: calc(100% + 2 * var(--video-outset));
+    margin: var(--space-l) calc(-1 * var(--video-outset));
+  }
+
+  .application :global(figure > video) {
+    display: block;
+    width: 100%;
+  }
+
+  /* Demo: a single image that wipes between light and dark mode as the pointer moves. */
+  .application :global(.mode-scrubber) {
+    /* Match the rendered width of one screenshot in the table above. */
+    --screenshot-outset: min(8rem, calc(var(--page-margin-inline) - 0.25rem));
+    width: calc((50% + var(--screenshot-outset) - 0.375rem) * 1.15);
+    margin-inline: auto;
+  }
+
+  .application :global(.mode-scrubber__viewport) {
+    --mode-scrubber-position: 50%;
+    position: relative;
+    overflow: hidden;
+    cursor: col-resize;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .application :global(.mode-scrubber__layer) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .application :global(.mode-scrubber__layer--dark) {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0 0 0 var(--mode-scrubber-position));
+    transition: clip-path 140ms ease-out;
+  }
+
+  .application :global(.mode-scrubber__divider) {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--mode-scrubber-position);
+    width: 2px;
+    margin-left: -1px;
+    background: color-mix(in oklch, var(--text-color) 55%, transparent);
+    opacity: 0;
+    transition:
+      opacity 200ms ease,
+      left 140ms ease-out;
+    pointer-events: none;
+  }
+
+  .application :global(.mode-scrubber__divider::after) {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2.25rem;
+    height: 2.25rem;
+    transform: translate(-50%, -50%);
+    border-radius: 999px;
+    background: var(--background-color);
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--text-color) 55%, transparent);
+  }
+
+  .application :global(.mode-scrubber__viewport:hover .mode-scrubber__divider),
+  .application :global(.mode-scrubber__viewport:focus-visible .mode-scrubber__divider) {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .application :global(.mode-scrubber__layer--dark),
+    .application :global(.mode-scrubber__divider) {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+
+  for (const scrubber of document.querySelectorAll<HTMLElement>('[data-mode-scrubber]')) {
+    const setPosition = (percentage: number) => {
+      const clamped = clamp(percentage, 0, 100)
+      scrubber.style.setProperty('--mode-scrubber-position', `${clamped}%`)
+      scrubber.setAttribute('aria-valuenow', String(Math.round(clamped)))
+    }
+
+    const setFromClientX = (clientX: number) => {
+      const rect = scrubber.getBoundingClientRect()
+      setPosition(((clientX - rect.left) / rect.width) * 100)
+    }
+
+    let dragging = false
+
+    scrubber.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' && !dragging) return
+      setFromClientX(event.clientX)
+    })
+
+    scrubber.addEventListener('pointerdown', (event) => {
+      dragging = true
+      scrubber.setPointerCapture(event.pointerId)
+      setFromClientX(event.clientX)
+    })
+
+    const endDrag = (event: PointerEvent) => {
+      dragging = false
+      if (scrubber.hasPointerCapture(event.pointerId)) {
+        scrubber.releasePointerCapture(event.pointerId)
+      }
+    }
+
+    scrubber.addEventListener('pointerup', endDrag)
+    scrubber.addEventListener('pointercancel', endDrag)
+
+    scrubber.addEventListener('keydown', (event) => {
+      const current = Number.parseFloat(scrubber.style.getPropertyValue('--mode-scrubber-position')) || 50
+      if (event.key === 'ArrowLeft') setPosition(current - 5)
+      else if (event.key === 'ArrowRight') setPosition(current + 5)
+      else if (event.key === 'Home') setPosition(0)
+      else if (event.key === 'End') setPosition(100)
+      else return
+      event.preventDefault()
+    })
+  }
+</script>

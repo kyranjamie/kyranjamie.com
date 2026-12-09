@@ -45,8 +45,8 @@ pnpm dev             # Astro at port 4321
 pnpm build
 pnpm check           # TypeScript check
 pnpm lint
-pnpm preview         # Preview the production build at port 4321
-pnpm preview:worker  # Cloudflare runtime at port 8787
+pnpm preview         # Preview the production build on Cloudflare's runtime at port 8787
+pnpm preview:worker  # Build first, then start the same preview
 ```
 
 `pnpm preview` requires `pnpm build` first.
@@ -58,6 +58,28 @@ The default configuration deploys a separate `kyranjamie-com-preview` Worker on
 `workers.dev`. The production environment deploys `kyranjamie-com` on
 `https://kyranjamie.com`, with its `workers.dev` and version preview URLs disabled.
 `www.kyranjamie.com` redirects to the canonical domain, preserving the path.
+
+### Phantom application
+
+`/phantom-job-application` uses the shared site layout and requires the correct
+`pass` query parameter on every page request. Use `pnpm preview:worker` to
+exercise the deployed access rules locally. The page sends crawler exclusion
+directives and stays out of the site navigation. Serve the build through the
+Worker so the access check runs before Cloudflare serves the files.
+
+Copy `src/content/phantom/index.md` to
+`src/content/phantom/application.local.md` to edit a private version of the
+application. Put private images, videos, and other media under
+`static/phantom-job-application/media/private/` and reference them by their
+absolute site paths, for example
+`![Alt text](/phantom-job-application/media/private/screenshot.png)`. Markdown
+also accepts HTML media tags such as `<video controls src="…"></video>` for
+same-site media. These files use a short-lived cookie set by the application
+page, so media URLs need no query string.
+
+The local Markdown override and private media directory are ignored by Git.
+Deploy from the checkout containing those files to publish them. A deploy from
+GitHub Actions uses the tracked `index.md` from the public repository.
 
 ```sh
 # Open the printed login URL manually in your preferred browser.
@@ -122,11 +144,11 @@ verify that deployment before reverting DNS.
 
 Response headers live in `static/_headers`; redirects live in
 `static/_redirects`. Cloudflare zone rules can control traffic at the domain.
-There is currently no application Worker script or form endpoint.
+The Worker gates the Phantom application and passes public requests to the
+static assets binding. There is no form endpoint.
 
-To add a form later, add a Worker entrypoint and an `ASSETS` binding in Wrangler,
-route `/api/*` through it with `assets.run_worker_first`, and handle submissions
-there. Keep other requests served as static assets. Store API keys as Wrangler
+To add a form later, handle submissions in the existing Worker before it
+passes requests to static assets. Store API keys as Wrangler
 secrets, validate submissions on the server, and verify any Turnstile token before
 processing the message. Worker invocations and external services have separate
 usage limits from static assets.

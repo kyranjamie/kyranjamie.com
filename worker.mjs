@@ -1,0 +1,54 @@
+import { applicationAccess, privateHeaders } from './src/phantom-access.mjs'
+
+// Static assets return the full MP4 even for browser range requests.
+async function serveApprovalVideo(request, assets) {
+  const asset = await assets.fetch(request)
+  if (asset.status !== 200) return asset
+
+  const headers = new Headers(asset.headers)
+  headers.set('Accept-Ranges', 'bytes')
+  const range = request.headers.get('Range')?.match(/^bytes=(\d*)-(\d*)$/i)
+  const ifRange = request.headers.get('If-Range')
+  if (request.method !== 'GET' || !range || (!range[1] && !range[2]) ||
+      (ifRange && ifRange !== headers.get('ETag'))) {
+    return new Response(asset.body, { headers })
+  }
+
+  const video = await asset.arrayBuffer()
+  const size = video.byteLength
+  const [, first, last] = range
+  const start = first ? Number(first) : Math.max(0, size - Number(last))
+  const end = first && last ? Math.min(Number(last), size - 1) : size - 1
+  if (start > end) {
+    headers.set('Content-Range', `bytes */${size}`)
+    headers.set('Content-Length', '0')
+    return new Response(null, { status: 416, headers })
+  }
+
+  headers.set('Content-Range', `bytes ${start}-${end}/${size}`)
+  headers.set('Content-Length', String(end - start + 1))
+  return new Response(video.slice(start, end + 1), { status: 206, headers })
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url)
+    if (url.pathname === '/media/approval-flow-demo.mp4') {
+      return serveApprovalVideo(request, env.ASSETS)
+    }
+    const access = await applicationAccess(url, {
+      cookie: request.headers.get('Cookie'),
+      userAgent: request.headers.get('User-Agent'),
+    })
+    if (!access) return env.ASSETS.fetch(request)
+    if (!access.allowed) return new Response(null, { status: 404, headers: privateHeaders })
+
+    if (access.page) url.pathname = '/phantom-job-application/'
+    url.search = ''
+    const asset = await env.ASSETS.fetch(new Request(url, request))
+    const response = new Response(asset.body, asset)
+    for (const [name, value] of Object.entries(privateHeaders)) response.headers.set(name, value)
+    if (access.setCookie && response.ok) response.headers.append('Set-Cookie', access.setCookie)
+    return response
+  },
+}

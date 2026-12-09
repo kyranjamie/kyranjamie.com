@@ -1,3 +1,3 @@
 # [Kyran Jamie](/)
 
-Software engineer, remote
+Software Engineer, Remote
