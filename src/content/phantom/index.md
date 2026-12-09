@@ -88,24 +88,22 @@ When I integrated Ledger support, I had to work out how account-level extended p
 
 I wanted the wallet to read key information the same way regardless of where the keys came from. We couldn't assume we'd have direct access to a private key, especially if we later needed to support multisig or MPC wallets.
 
-That led me to separate the information Leather needed to derive addresses from the mechanism it used to sign. Software and Ledger accounts could both expose an account-level extended public key, so the rest of the wallet could work with either in the same way. When signing, Leather could hand the request to the signer specific to that account.
+That led me to separate the information needed to derive addresses from the mechanism it used to sign. Software and Ledger accounts could both expose an account-level extended public key, so the rest of the wallet could work with either in the same way. When signing, Leather could hand the request to the signing mechanism specific to that wallet type.
 
-We stored key information in a dictionary indexed by fingerprint and derivation path, following a format inspired by [BIP-388](https://bips.dev/388/). 
+We stored key information in a dictionary indexed by fingerprint and derivation path, following a format inspired by [BIP-388](https://bips.dev/388/).
 
 ```js
 { 
   keychains: {
-    // 4 account-level keychains, 2 mainnet, 2 testnet
+    // 2 account-level keychains belonging to two wallets
     "deadbeef/84'/0'/0'": { xpub: "xpub...", ...otherMetadata },
-    "deadbeef/84'/0'/1'": { xpub: "xpub...", ...otherMetadata },
-    "deadbeef/84'/1'/0'": { xpub: "xpub...", ...otherMetadata },
-    "deadbeef/84'/1'/1'": { xpub: "xpub...", ...otherMetadata } 
+    "deadc0de/84'/0'/0'": { xpub: "xpub...", ...otherMetadata },
   }
 }
 ```
 
-In this example, `deadbeef` refers to the root key by fingerprint, `84'` denotes Native SegWit and `0'` denotes mainnet. Another store, keyed by fingerprint held the wallet level info, like whether it were a hardware or software key. 
+Both wallets have an account at 84'/0'/0'. Their root fingerprints, deadbeef and deadc0de, distinguish the two records. To generate a receiving address, Leather only needed the extended public key from the relevant record. The wallet type mattered when it was time to sign.
 
-In practice, Leather could use the same stored public key information for everyday wallet operations across software and Ledger accounts. For software accounts, this also meant we could derive addresses on unlock without going back to the root private key each time. If we needed to support another way of signing later, the rest of the wallet could keep working with the same account model.
+Generating a receiving address for a software account used to require access to the root private key. With the account’s extended public key already stored, Leather could generate that address using public information alone. When a transaction needed a signature, Leather passed the request to the account’s signer.
 
-By deriving addresses from stored extended public keys, we removed the need for the address derivation code to handle private key material. When an account needed to sign, Leather handed the request to that account’s signer. This reduced the number of code paths that handled private keys and made it easier to reason about where that material was used.
+That separation also reduced the risk of accidental key exposure. Fewer parts of the wallet handled private key material, so we had fewer places to review when tracing where a private key could be accessed or passed on.
