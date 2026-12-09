@@ -8,6 +8,34 @@ import Layout from '../layouts/Layout.astro'
 
 const recentlyHeading = getRecentlyHeadings().find((heading) => heading.depth === 2)
 const workHeading = getHeadings().find((heading) => heading.depth === 2)
+
+const computer = String.raw`+------------------------------------------------+
+|  +------------------------------------------+  |
+|  |                                          |  |
+|  |                                          |  |
+|  |   +----------------------------------+   |  |
+|  |   | ooo   File  Edit  View  Help     |   |  |
+|  |   |----------------------------------|   |  |
+|  |   |                                  |   |  |
+|  |   |         I like computers         |   |  |
+|  |   |                                  |   |  |
+|  |   +----------------------------------+   |  |
+|  |                                          |  |
+|  |                                          |  |
+|  +------------------------------------------+  |
++------------------------------------------------+
+\\ +-------------------------------------------+ \
+ \\ \___\___\___\___\___\___\___\___\___\___\___\ \
+  \\ \_____\___\___\___\___\___\___\___\___\___\_\ \
+   \\ \______\___\___\___\___\___\___\___\___\____\ \
+    \\ \___\___\___\___________________\___\___\___\ \
+     \\ +-------------------------------------------+ \
+      \\                ______________                 \
+       \\               \              \                \
+        \\               \______________\                \
+         \\                                               \
+          +------------------------------------------------+
+           ------------------------------------------------`
 ---
 
 <Layout>
@@ -24,4 +52,27 @@ const workHeading = getHeadings().find((heading) => heading.depth === 2)
     <Work />
   </section>
   <Links slot="footer" />
+  <pre slot="footer" class="computer" role="img" aria-label="ASCII drawing of a computer displaying ‘I like computers’">{computer}</pre>
 </Layout>
+
+<style>
+  .computer {
+    display: none;
+  }
+
+  @media (min-width: 64em) {
+    .computer {
+      display: block;
+      position: absolute;
+      inset-inline-start: 60%;
+      inset-block-start: 0;
+      width: max-content;
+      margin: 0;
+      color: var(--subdued-text-color);
+      font: inherit;
+      font-size: 0.75rem;
+      line-height: 1.15;
+      translate: 0 -50%;
+    }
+  }
+</style>
