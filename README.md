@@ -61,7 +61,7 @@ The default configuration deploys a separate `kyranjamie-com-preview` Worker on
 
 ### Phantom application
 
-`/phantom-job-application` uses the shared site layout and requires the correct
+`/phantom-application` uses the shared site layout and requires the correct
 `pass` query parameter on every page request. Use `pnpm preview:worker` to
 exercise the deployed access rules locally. The page sends crawler exclusion
 directives and stays out of the site navigation. Serve the build through the
@@ -70,9 +70,9 @@ Worker so the access check runs before Cloudflare serves the files.
 Copy `src/content/phantom/index.md` to
 `src/content/phantom/application.local.md` to edit a private version of the
 application. Put private images, videos, and other media under
-`static/phantom-job-application/media/private/` and reference them by their
+`static/phantom-application/media/private/` and reference them by their
 absolute site paths, for example
-`![Alt text](/phantom-job-application/media/private/screenshot.png)`. Markdown
+`![Alt text](/phantom-application/media/private/screenshot.png)`. Markdown
 also accepts HTML media tags such as `<video controls src="…"></video>` for
 same-site media. These files use a short-lived cookie set by the application
 page, so media URLs need no query string.

@@ -43,7 +43,7 @@ export default {
     if (!access) return env.ASSETS.fetch(request)
     if (!access.allowed) return new Response(null, { status: 404, headers: privateHeaders })
 
-    if (access.page) url.pathname = '/phantom-job-application/'
+    if (access.page) url.pathname = '/phantom-application/'
     url.search = ''
     const asset = await env.ASSETS.fetch(new Request(url, request))
     const response = new Response(asset.body, asset)

@@ -1,4 +1,4 @@
-const applicationPath = '/phantom-job-application'
+const applicationPath = '/phantom-application'
 const mediaPath = `${applicationPath}/media/`
 const cookieName = 'phantom_media'
 const encodedPassDigest = '27924620a76a9fec2b070c831f94fb88914660d298febd6dcf17fd0f289a6033'
@@ -28,7 +28,7 @@ export async function applicationAccess(url, { cookie, userAgent }) {
   const normalizedPath = decodedPath.replace(/[\\/]+/g, '/').replaceAll('?', '%3F').replaceAll('#', '%23')
   const path = new globalThis.URL(url.origin + normalizedPath).pathname
   const page = path === applicationPath || path === `${applicationPath}.html` ||
-    path === `${applicationPath}/` || /^\/phantom-job-application\/index(?:\.html)?$/.test(path)
+    path === `${applicationPath}/` || /^\/phantom-application\/index(?:\.html)?$/.test(path)
   if (!page && !path.startsWith(`${applicationPath}/`)) return
 
   if (/(bot|crawler|spider|ChatGPT-User|Claude-User|Perplexity-User)/i.test(userAgent ?? '')) {

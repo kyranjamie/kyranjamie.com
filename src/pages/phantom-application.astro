@@ -65,6 +65,18 @@ const Application = local['../content/phantom/application.local.md']?.Content ??
     font-size: 1.25rem;
   }
 
+  .application :global(.phantom-heading) {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .application :global(.phantom-heading img) {
+    width: 1.44rem;
+    height: auto;
+    padding-left: 4px;
+  }
+
   .application :global(h3) {
     font-weight: 600;
   }
@@ -107,6 +119,10 @@ const Application = local['../content/phantom/application.local.md']?.Content ??
 
   .application :global(figure) {
     margin-inline: 0;
+  }
+
+  .application :global(figure > figcaption) {
+    margin-top: var(--space-s);
   }
 
   .application :global(figure:has(> video)) {

@@ -1,4 +1,4 @@
-## Why Phantom
+<h2 class="phantom-heading">Why Phantom <img src="/phantom-application/media/phantom-logo.svg" alt="" aria-hidden="true" /></h2>
 
 I've been working in crypto since 2018, most recently in the [Stacks ecosystem](http://stacks.co/). There I was Engineering Lead at [Leather](https://leather.io), a cryptocurrency wallet supporting Stacks and Bitcoin.
 
@@ -29,7 +29,7 @@ I worked with product design to define a shared approval pattern. We standardize
   >
     <img
       class="mode-scrubber__layer"
-      src="/phantom-job-application/media/connect-app-light.png"
+      src="/phantom-application/media/connect-app-light.png"
       width="1004"
       height="1736"
       loading="lazy"
@@ -37,7 +37,7 @@ I worked with product design to define a shared approval pattern. We standardize
     />
     <img
       class="mode-scrubber__layer mode-scrubber__layer--dark"
-      src="/phantom-job-application/media/connect-app-dark.png"
+      src="/phantom-application/media/connect-app-dark.png"
       width="1004"
       height="1736"
       loading="lazy"
@@ -80,4 +80,32 @@ The pattern gave users a more consistent approval experience while letting each 
   <figcaption id="approval-demo-caption">Early demo of the Connect flow. We later made its animation more elastic.</figcaption>
 </figure>
 
-### Evolution of key signing
+### Key signing evolution
+
+When I joined the project in around 2022, Leather was a Stacks-only wallet that supported a single mnemonic. As the wallet evolved with the ecosystem, we added Ledger hardware wallet support, Bitcoin Native SegWit (single address use), then Taproot, then clean address generation, then multiple mnemonics. Each new requirement revealed a new way the original design needed to adapt.
+
+When I integrated Ledger support, I had to work out how account-level extended public keys would fit into a wallet that derived key information from the root keychain.
+
+I wanted the wallet to read key information the same way regardless of where the keys came from. We couldn't assume we'd have direct access to a private key, especially if we later needed to support multisig or MPC wallets.
+
+That led me to separate the information Leather needed to derive addresses from the mechanism it used to sign. Software and Ledger accounts could both expose an account-level extended public key, so the rest of the wallet could work with either in the same way. When signing, Leather could hand the request to the signer specific to that account.
+
+We stored key information in a dictionary indexed by fingerprint and derivation path, following a format inspired by [BIP-388](https://bips.dev/388/). 
+
+```js
+{ 
+  keychains: {
+    // 4 account-level keychains, 2 mainnet, 2 testnet
+    "deadbeef/84'/0'/0'": { xpub: "xpub...", ...otherMetadata },
+    "deadbeef/84'/0'/1'": { xpub: "xpub...", ...otherMetadata },
+    "deadbeef/84'/1'/0'": { xpub: "xpub...", ...otherMetadata },
+    "deadbeef/84'/1'/1'": { xpub: "xpub...", ...otherMetadata } 
+  }
+}
+```
+
+In this example, `deadbeef` refers to the root key by fingerprint, `84'` denotes Native SegWit and `0'` denotes mainnet. Another store, keyed by fingerprint held the wallet level info, like whether it were a hardware or software key. 
+
+In practice, Leather could use the same stored public key information for everyday wallet operations across software and Ledger accounts. For software accounts, this also meant we could derive addresses on unlock without going back to the root private key each time. If we needed to support another way of signing later, the rest of the wallet could keep working with the same account model.
+
+By deriving addresses from stored extended public keys, we removed the need for the address derivation code to handle private key material. When an account needed to sign, Leather handed the request to that account’s signer. This reduced the number of code paths that handled private keys and made it easier to reason about where that material was used.

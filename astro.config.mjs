@@ -16,7 +16,7 @@ function gateApplication(server) {
       res.statusCode = 404
       return res.end()
     }
-    if (access.page) req.url = '/phantom-job-application/'
+    if (access.page) req.url = '/phantom-application/'
     if (access.setCookie) res.setHeader('Set-Cookie', access.setCookie)
     next()
   })
