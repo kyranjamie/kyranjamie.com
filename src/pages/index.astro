@@ -16,8 +16,10 @@ const computer = String.raw`+------------------------------------------------+
 |  |   +----------------------------------+   |  |
 |  |   | ooo   File  Edit  View  Help     |   |  |
 |  |   |----------------------------------|   |  |
-|  |   |                                  |   |  |
-|  |   |         I like computers         |   |  |
+|  |   | 1 <!DOCTYPE html>                |   |  |
+|  |   | 2 <html>                         |   |  |
+|  |   | 3   <head>                       |   |  |
+|  |   | 4     <title>Kyran Jamie</title> |   |  |
 |  |   |                                  |   |  |
 |  |   +----------------------------------+   |  |
 |  |                                          |  |
@@ -52,7 +54,7 @@ const computer = String.raw`+------------------------------------------------+
     <Work />
   </section>
   <Links slot="footer" />
-  <pre slot="footer" class="computer" role="img" aria-label="ASCII drawing of a computer displaying ‘I like computers’">{computer}</pre>
+  <pre slot="footer" class="computer" role="img" aria-label="ASCII drawing of a computer displaying an HTML5 document">{computer}</pre>
 </Layout>
 
 <style>

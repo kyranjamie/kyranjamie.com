@@ -10,11 +10,11 @@ Here are two examples of my work at Leather. The first covers a reusable approva
 
 ### Approval flows
 
-One of the main ways people interact with a browser extension wallet is through approval pop-ups. These windows ask users to authorize a request from an app, such as sharing account information, signing a message, or signing a transaction.
+One of the main ways people interact with a browser extension wallet is through approval pop-ups initiated by apps. These pop-ups ask users to authorize a request from an app, such as sharing account information, signing a message, or signing a transaction, much the same as Phantom.
 
-Leather's approval flows had evolved through several design iterations as new requests were added. Over time, they began to use slightly different layouts and UI patterns, which made them harder to maintain. We wanted to give users a consistent experience and give engineers reusable components for building new flows.
+Leather’s approval flows had grown independently as new requests were added. Similar requests ended up with different layouts and interaction patterns, making the experience harder to maintain and new flows slower to build.
 
-The scope was the frame around each approval request. We wanted to avoid making assumptions about the content each flow would display. We kept the shared elements to a header, a description of the request and its origin, and actions for the user.
+I worked with product design to define a shared approval pattern. We standardized the request header, explanation, app origin, and approval actions, while leaving each flow room to display its own details. We wanted to make as few assumptions as possible about the content of each request, so we standardized only the frame around it: a header, a description of the request and its origin, and actions for the user.
 
 <figure class="mode-scrubber">
   <div
@@ -48,7 +48,7 @@ The scope was the frame around each approval request. We wanted to avoid making 
   </div>
 </figure>
 
-I used the compound component pattern, using a context for shared behavior. Engineers could assemble each approval flow from the pieces needed, while reusing the same styling and animations.
+I used the compound component pattern, using a context for shared behavior. Engineers could assemble each approval flow from the components needed, while reusing the same styling and animations.
 
 ```tsx
 <Approver requester={request.url}>
@@ -73,17 +73,11 @@ I used the compound component pattern, using a context for shared behavior. Engi
 </Approver>
 ```
 
-This approach took inspiration from libraries like Radix, which give developers room to compose components around their own requirements. A more terse API e.g
-
-> `<Approver loadsOfOtherPropsToConfigureEverything={orAConfigObject} />`
-
-would've made the markup more minimal, at the cost of making future flows harder to accommodate with upfront assumption-making.
-
-In practice, other engineers were able to build new approval flows with very little additional styling. This pattern was used successfully throughout our suite of approval flows, leaving the product with a much more consistent feel.
+The pattern gave users a more consistent approval experience while letting each flow explain its own request. Engineers could build new flows by composing shared components, with little custom styling.
 
 <figure>
   <video src="/media/approval-flow-demo.mp4" controls playsinline preload="metadata" width="1920" height="1068" aria-labelledby="approval-demo-caption"></video>
   <figcaption id="approval-demo-caption">Early demo of the Connect flow. We later made its animation more elastic.</figcaption>
 </figure>
 
-### Key signing
+### Evolution of key signing
