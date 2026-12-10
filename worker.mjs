@@ -49,6 +49,10 @@ export default {
     const response = new Response(asset.body, asset)
     for (const [name, value] of Object.entries(privateHeaders)) response.headers.set(name, value)
     if (access.setCookie && response.ok) response.headers.append('Set-Cookie', access.setCookie)
+    if (access.page && request.method === 'GET' && response.status === 200 &&
+        response.headers.get('Content-Type')?.startsWith('text/html')) {
+      console.log({ event: 'phantom_page_view', ip: request.headers.get('CF-Connecting-IP') })
+    }
     return response
   },
 }
