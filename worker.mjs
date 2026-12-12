@@ -41,7 +41,17 @@ export default {
       userAgent: request.headers.get('User-Agent'),
     })
     if (!access) return env.ASSETS.fetch(request)
-    if (!access.allowed) return new Response(null, { status: 404, headers: privateHeaders })
+    if (!access.allowed) {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response(null, { status: 404, headers: privateHeaders })
+      }
+
+      // Use an internal asset URL to avoid the public host redirect rules.
+      const page = await env.ASSETS.fetch(new Request('https://assets/404', { method: request.method }))
+      const response = new Response(page.body, { status: 404, headers: page.headers })
+      for (const [name, value] of Object.entries(privateHeaders)) response.headers.set(name, value)
+      return response
+    }
 
     if (access.page) url.pathname = '/phantom-application/'
     url.search = ''
