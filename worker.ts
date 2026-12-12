@@ -1,7 +1,16 @@
-import { applicationAccess, privateHeaders } from './src/phantom-access.mjs'
+import { applicationAccess, privateHeaders, restrictedPageNote } from './src/phantom-access.ts'
+
+const restrictedPage = new HTMLRewriter().on('.intro-header', {
+  element(header) {
+    header.append(`<p>${restrictedPageNote}</p>`, { html: true })
+  },
+})
 
 // Static assets return the full MP4 even for browser range requests.
-async function serveApprovalVideo(request, assets) {
+async function serveApprovalVideo(
+  request: Request,
+  assets: Cloudflare.Env['ASSETS'],
+): Promise<Response> {
   const asset = await assets.fetch(request)
   if (asset.status !== 200) return asset
 
@@ -50,7 +59,11 @@ export default {
       const page = await env.ASSETS.fetch(new Request('https://assets/404', { method: request.method }))
       const response = new Response(page.body, { status: 404, headers: page.headers })
       for (const [name, value] of Object.entries(privateHeaders)) response.headers.set(name, value)
-      return response
+      if (!access.page) return response
+
+      response.headers.delete('ETag')
+      response.headers.delete('Content-Length')
+      return restrictedPage.transform(response)
     }
 
     if (access.page) url.pathname = '/phantom-application/'
@@ -65,4 +78,4 @@ export default {
     }
     return response
   },
-}
+} satisfies ExportedHandler<Cloudflare.Env>

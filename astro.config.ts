@@ -1,9 +1,12 @@
+import type { AstroIntegration } from 'astro'
 import { defineConfig, fontProviders } from 'astro/config'
+import type { ViteDevServer } from 'vite'
 
-import { applicationAccess, privateHeaders } from './src/phantom-access.mjs'
+import { applicationAccess, privateHeaders } from './src/phantom-access.ts'
 
-function gateApplication(server) {
+function gateApplication(server: ViteDevServer) {
   server.middlewares.use(async (req, res, next) => {
+    delete req.headers['x-phantom-restricted']
     const url = new URL(`http://localhost${req.url ?? '/'}`)
     const access = await applicationAccess(url, {
       cookie: req.headers.cookie,
@@ -13,8 +16,14 @@ function gateApplication(server) {
 
     for (const [name, value] of Object.entries(privateHeaders)) res.setHeader(name, value)
     if (!access.allowed) {
-      res.statusCode = 404
-      return res.end()
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        res.statusCode = 404
+        return res.end()
+      }
+
+      if (access.page) req.headers['x-phantom-restricted'] = '1'
+      req.url = '/404'
+      return next()
     }
     if (access.page) req.url = '/phantom-application/'
     if (access.setCookie) res.setHeader('Set-Cookie', access.setCookie)
@@ -22,9 +31,25 @@ function gateApplication(server) {
   })
 }
 
+function local404(): AstroIntegration {
+  let dev = false
+  return {
+    name: 'local-404',
+    hooks: {
+      'astro:config:setup': ({ command }) => {
+        dev = command === 'dev'
+      },
+      'astro:route:setup': ({ route }) => {
+        if (dev && route.component === 'src/pages/404.astro') route.prerender = false
+      },
+    },
+  }
+}
+
 export default defineConfig({
   publicDir: './static',
   site: 'https://kyranjamie.com',
+  integrations: [local404()],
   markdown: {
     shikiConfig: {
       themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
@@ -58,12 +83,12 @@ export default defineConfig({
       name: 'Commit Mono',
       cssVariable: '--font-commit-mono',
       options: {
-        display: 'swap',
         variants: [
           {
             src: ['./src/assets/fonts/CommitMono-VF.woff2'],
             weight: '200 700',
             style: 'normal',
+            display: 'swap',
           },
         ],
       },

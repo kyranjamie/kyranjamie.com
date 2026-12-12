@@ -80,15 +80,19 @@ The pattern gave users a more consistent approval experience while letting each 
   <figcaption id="approval-demo-caption">Early demo of the Connect flow. We later made its animation more elastic.</figcaption>
 </figure>
 
-### Key signing evolution
+### Key management and signing
 
-When I joined the project in around 2022, Leather was a Stacks-only wallet that supported a single mnemonic. As the wallet evolved with the ecosystem, we added Ledger hardware wallet support, Bitcoin Native SegWit (single address use), then Taproot, then clean address generation, then multiple mnemonics. Each new requirement revealed a new way the original design needed to adapt.
+Here I'll try to articulate some of the design decisions I made relating to key handling of Leather during my tenure on the project.
 
-When I integrated Ledger support, I had to work out how account-level extended public keys would fit into a wallet that derived key information from the root keychain.
+When I joined the team in around 2022, Leather was a Stacks-only wallet that supported a single mnemonic. As the wallet evolved with the ecosystem, we added Ledger hardware wallet support, Bitcoin Native SegWit (single address use), then Taproot, then clean address generation, then multiple mnemonics. Each new requirement revealed a new way the original design needed to adapt.
 
-I wanted the wallet to read key information the same way regardless of where the keys came from. We couldn't assume we'd have direct access to a private key, especially if we later needed to support multisig or MPC wallets.
+The Ledger hardware wallet integration for example. Ledgers allow wallets to extract extended public keys for an account-level derived key e.g. `m/86'/0'/0'`. To read a bitcoin address you drive keys from there. The software implementation derives these directly from the root key.
 
-That led me to separate the information needed to derive addresses from the mechanism it used to sign. Software and Ledger accounts could both expose an account-level extended public key, so the rest of the wallet could work with either in the same way. When signing, Leather could hand the request to the signing mechanism specific to that wallet type.
+How, then, do you reconcile these differences to the implementation? Conditionally handling all reads of an address depending on wallet type quickly becomes unmanageable.
+
+I wanted the wallet to read key information the same way regardless of where the keys came from. The wallet shouldn't assume there's direct access to a private key, especially if later it'd need to support multisig, MPC or any other kind of signing mechanism.
+
+That led me to separate the information needed to derive addresses from the mechanism it used to sign. Software and Ledger accounts could both expose an account-level extended public key, so the rest of the wallet could work with either in the same way. When signing, Leather could hand the request to the signer specific implementation.
 
 We stored key information in a dictionary indexed by fingerprint and derivation path, following a format inspired by [BIP-388](https://bips.dev/388/).
 

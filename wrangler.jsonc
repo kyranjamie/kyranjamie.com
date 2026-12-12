@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kyranjamie-com-preview",
   "compatibility_date": "2026-09-07",
-  "main": "worker.mjs",
+  "main": "worker.ts",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {

@@ -1,0 +1,9 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "lib": ["ESNext"],
+    "types": []
+  },
+  "files": ["worker.ts", ".wrangler/worker-configuration.d.ts"],
+  "include": []
+}

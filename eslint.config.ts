@@ -15,7 +15,7 @@ export default defineConfig([
   ...astro.configs.recommended,
   ...astro.configs['jsx-a11y-recommended'],
   {
-    files: ['*.{js,mjs,cjs}', '**/*.astro'],
+    files: ['*.{js,cjs,ts}', 'scripts/**/*.ts', '**/*.astro'],
     languageOptions: {
       globals: globals.node,
     },
