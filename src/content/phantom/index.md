@@ -82,11 +82,13 @@ The pattern gave users a more consistent approval experience while letting each 
 
 ### Key management and signing
 
-Here I'll try to articulate some of the design decisions I made relating to key handling of Leather during my tenure on the project.
+Leather started as a Stacks-only wallet with a single mnemonic. Every requirement added since — Ledger, Taproot, clean addresses, multiple mnemonics, Bitcoin alongside Stacks — found something in the original design that no longer fit. Two of those problems are worth describing: how the wallet derives addresses, and how it signs.
 
-When I joined the team in around 2022, Leather was a Stacks-only wallet that supported a single mnemonic. As the wallet evolved with the ecosystem, we added Ledger hardware wallet support, Bitcoin Native SegWit (single address use), then Taproot, then clean address generation, then multiple mnemonics. Each new requirement revealed a new way the original design needed to adapt.
+When I joined the team in around 2022, it supported a single mnemonic. As the wallet evolved with the ecosystem, we added Ledger hardware wallet support, Bitcoin Native SegWit (single address use), then Taproot, then clean address generation, then multiple mnemonics. Each new requirement revealed a new way the original design needed to adapt.
 
 The Ledger hardware wallet integration for example. Ledgers allow wallets to extract extended public keys for an account-level derived key e.g. `m/86'/0'/0'`. To read a bitcoin address you drive keys from there. The software implementation derives these directly from the root key.
+
+<!-- key-derivation-flow -->
 
 How, then, do you reconcile these differences to the implementation? Conditionally handling all reads of an address depending on wallet type quickly becomes unmanageable.
 

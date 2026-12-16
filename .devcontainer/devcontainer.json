@@ -1,11 +1,10 @@
 {
-  "name": "devcontainer-${localWorkspaceFolderBasename}",
+  "name": "devc-${localWorkspaceFolderBasename}",
   "runArgs": [
-    "--name=devcontainer-${localWorkspaceFolderBasename}"
+    "--name=devc-${localWorkspaceFolderBasename}"
   ],
   "containerEnv": {
     "PNPM_CONFIG_STORE_DIR": "/home/node/.cache/kyranjamie-com/pnpm-store",
-    "KYRANJAMIE_COM_CONTAINER": "1",
     "PNPM_CONFIG_PRODUCTION": "false"
   },
   "appPort": [4321, 8787],

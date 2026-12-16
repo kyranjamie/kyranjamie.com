@@ -1,4 +1,6 @@
 ---
+import '@xyflow/react/dist/base.css'
+
 import { Content as DefaultApplication } from '../content/phantom/index.md'
 import Layout from '../layouts/Layout.astro'
 
@@ -79,6 +81,39 @@ const Application = local['../content/phantom/application.local.md']?.Content ??
 
   .application :global(h3) {
     font-weight: 600;
+  }
+
+  .application :global(h4) {
+    font-weight: 600;
+  }
+
+  .application :global(.key-derivation-flow) {
+    --xy-edge-stroke: var(--subdued-text-color);
+    display: grid;
+    justify-items: safe center;
+    overflow-x: auto;
+  }
+
+  .application :global(.key-derivation-flow .react-flow__node) {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--subdued-text-color);
+    border-radius: 0.25rem;
+    background: var(--background-color);
+    color: var(--text-color);
+    font-size: 0.875rem;
+  }
+
+  .application :global(.key-derivation-flow .react-flow__handle) {
+    visibility: hidden;
+  }
+
+  .application :global(.key-derivation-flow__example) {
+    position: absolute;
+    inset-block-start: calc(100% + 0.25rem);
+    inset-inline: 0;
+    color: var(--subdued-text-color);
+    text-align: center;
   }
 
   .application :global(img),

@@ -1,7 +1,9 @@
+import { satteri } from '@astrojs/markdown-satteri'
 import type { AstroIntegration } from 'astro'
 import { defineConfig, fontProviders } from 'astro/config'
 import type { ViteDevServer } from 'vite'
 
+import { renderKeyDerivationFlow } from './src/content/phantom/key-derivation-flow.ts'
 import { applicationAccess, privateHeaders } from './src/phantom-access.ts'
 
 function gateApplication(server: ViteDevServer) {
@@ -51,6 +53,17 @@ export default defineConfig({
   site: 'https://kyranjamie.com',
   integrations: [local404()],
   markdown: {
+    processor: satteri({
+      mdastPlugins: [
+        {
+          name: 'key-derivation-flow',
+          html(node) {
+            if (node.value.trim() !== '<!-- key-derivation-flow -->') return
+            return { type: 'html', value: renderKeyDerivationFlow() }
+          },
+        },
+      ],
+    }),
     shikiConfig: {
       themes: { light: 'github-light-high-contrast', dark: 'github-dark' },
       defaultColor: false,
